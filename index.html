@@ -86,6 +86,16 @@
   .sum-item svg{width:100%;height:130px}
   .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .note{color:var(--mut);font-size:15px;margin-top:4px}
+  /* pretty pop-up */
+  #popOv{z-index:20;background:rgba(40,26,8,.5);backdrop-filter:blur(3px)}
+  .pop{background:var(--cream);border-radius:28px;padding:26px 30px 22px;width:min(420px,90vw);text-align:center;
+    box-shadow:0 24px 70px rgba(0,0,0,.35);border:4px solid #ffd93b;animation:popin .35s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes popin{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .pop .ic{font-size:56px;line-height:1;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .pop h3{font-size:26px;color:var(--red);margin-top:8px}
+  .pop p{font-size:17px;color:var(--ink);margin-top:6px;line-height:1.4}
+  .pop .row{margin-top:18px}
 </style>
 </head>
 <body>
@@ -147,6 +157,10 @@
     <button class="btn" id="sumClose">Close</button>
     <button class="btn red" id="sumRestart">↺ Start over</button>
   </div>
+</div></div>
+<div class="ov" id="popOv"><div class="pop" id="pop">
+  <div class="ic" id="popIc"></div><h3 id="popT"></h3><p id="popM"></p>
+  <div class="row"><button class="btn" id="popNo">Cancel</button><button class="btn red" id="popYes">OK</button></div>
 </div></div>
 <div class="confetti" id="confetti"></div>
 
@@ -364,7 +378,7 @@ $('setBtn').onclick = openSettings;
 $('allBtn').onclick = () => { st.included = PLAYERS.slice(); openSettings(); };
 $('noneBtn').onclick = () => { st.included = []; openSettings(); };
 $('setDone').onclick = () => {
-  if (st.winners.length === 0 && st.included.length < 2) { alert('Please include at least 2 players.'); return; }
+  if (st.winners.length === 0 && st.included.length < 2) { popup({ icon: '⚠️', title: 'Not enough chicks', msg: 'Please include at least 2 players.', ok: 'OK' }); return; }
   save(); $('setOv').classList.remove('on'); if (st.winners.length === 0) buildNest(); render();
 };
 
@@ -375,8 +389,37 @@ function openSummary(){
 }
 $('summaryBtn').onclick = openSummary;
 $('sumClose').onclick = () => $('sumOv').classList.remove('on');
-function restart(){
-  if (st.winners.length && !confirm('Start over? This clears all winners (the player list is kept).')) return;
+// Cute pop-up. Returns a Promise: true = yes/OK, false = cancel.
+function popup(o){
+  return new Promise(res => {
+    const ov = $('popOv');
+    $('popIc').textContent = o.icon || '🐣';
+    $('popT').textContent = o.title || '';
+    $('popM').textContent = o.msg || '';
+    $('popYes').textContent = o.ok || 'OK';
+    $('popYes').className = 'btn ' + (o.cancel ? 'red' : 'green');
+    $('popNo').style.display = o.cancel ? '' : 'none';
+    $('popNo').textContent = o.cancel || 'Cancel';
+    ov.classList.add('on');
+    const pop = $('pop'); pop.style.animation = 'none'; pop.offsetHeight; pop.style.animation = '';
+    const done = v => { ov.classList.remove('on'); document.removeEventListener('keydown', key); ov.onclick = null; res(v); };
+    const key = e => { if (e.key === 'Escape') done(false); if (e.key === 'Enter') done(true); };
+    $('popYes').onclick = () => done(true);
+    $('popNo').onclick = () => done(false);
+    ov.onclick = e => { if (e.target === ov) done(false); };
+    document.addEventListener('keydown', key);
+    setTimeout(() => $('popYes').focus(), 50);
+  });
+}
+
+async function restart(){
+  if (st.winners.length) {
+    const finished = remaining().length === 0;
+    const ok = await popup(finished
+      ? { icon: '🥚', title: 'Start a new game?', msg: 'All winners will be cleared and the eggs go back to the nest. The player list is kept.', ok: 'Yes, new game', cancel: 'Cancel' }
+      : { icon: '🐣', title: 'Start over?', msg: 'This clears all winners drawn so far. The player list is kept.', ok: 'Yes, start over', cancel: 'Cancel' });
+    if (!ok) return;
+  }
   st.winners = []; save(); $('sumOv').classList.remove('on'); buildNest(); render();
 }
 $('restartBtn').onclick = restart; $('sumRestart').onclick = restart;
