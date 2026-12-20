@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chick Egg Raffle</title>
+<title>Chick Games</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--ink:#5a3e1b;--mut:#9b7a3a;--red:#d63a3a;--green:#2f9a4a;--cream:#fff8ea;--straw:#f2dca0}
+  :root{--ink:#5a3e1b;--mut:#9b7a3a;--red:#d63a3a;--green:#2f9a4a;--cream:#fff8ea;--straw:#f2dca0;--yellow:#ffd93b}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{font-family:Fredoka,"Arial Rounded MT Bold",Arial,sans-serif;color:var(--ink);overflow:hidden;
@@ -15,28 +15,25 @@
   .snow{position:fixed;inset:0;pointer-events:none;z-index:0}
   .snow i{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.9;animation:fall linear infinite}
   @keyframes fall{to{transform:translateY(110vh)}}
-  .app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+  .view{position:relative;z-index:1;height:100%;display:none;flex-direction:column}
+  .view.on{display:flex}
   header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;flex-wrap:wrap}
-  h1{font-size:30px;color:var(--red);text-shadow:0 3px 0 #fff}
+  h1{font-size:30px;color:var(--red);text-shadow:0 3px 0 #fff;white-space:nowrap}
   h1 span{color:var(--green)}
   .status{background:#fff;border-radius:99px;padding:8px 18px;font-weight:600;font-size:18px;box-shadow:0 4px 14px rgba(90,62,27,.12)}
   .status b{color:var(--red)}
-  .tools{display:flex;gap:8px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
   .btn{font-family:inherit;border:0;border-radius:14px;padding:10px 16px;font-size:16px;font-weight:700;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 #e5d3ae}
   .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #e5d3ae}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #a52626}
   .btn.green{background:var(--green);color:#fff;box-shadow:0 4px 0 #1f6e33}
+  .btn.yel{background:var(--yellow);color:var(--ink);box-shadow:0 4px 0 #c9a412}
   .btn.big{font-size:24px;padding:14px 34px;border-radius:18px}
-  main{flex:1;display:grid;grid-template-columns:1fr 300px;gap:18px;padding:0 22px 18px;min-height:0}
-  .stage{position:relative;border-radius:28px;background:radial-gradient(ellipse 62% 16% at 50% 100%,var(--straw) 0 97%,transparent 100%),rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
-  .hint{margin-top:10px;font-size:20px;color:var(--mut);font-weight:600}
-  .nest{position:relative;flex:1;width:100%;max-width:1000px}
-  .egg{position:absolute;cursor:pointer;transition:left .28s cubic-bezier(.4,1.4,.6,1),top .28s cubic-bezier(.4,1.4,.6,1),transform .2s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
-  .egg:hover{transform:translateY(-6px) rotate(-3deg)}
-  .egg.wob{animation:wob .25s ease-in-out infinite}
-  @keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
-  .egg svg{width:100%;height:100%;display:block}
+  main{flex:1;display:grid;grid-template-columns:1fr 290px;gap:18px;padding:0 22px 18px;min-height:0}
+  .stage{position:relative;border-radius:28px;background:rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
+  .egg-stage{background:radial-gradient(ellipse 62% 16% at 50% 100%,var(--straw) 0 97%,transparent 100%),rgba(255,255,255,.35)}
+  .hint{margin-top:10px;font-size:20px;color:var(--mut);font-weight:600;min-height:26px}
   .controls{padding:12px 0 18px;display:flex;gap:12px}
   aside{background:rgba(255,255,255,.75);border-radius:24px;padding:16px;display:flex;flex-direction:column;min-height:0}
   aside h2{font-size:22px;color:var(--red)}
@@ -44,15 +41,94 @@
   .w{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:14px;animation:pop .4s}
   .w:nth-child(odd){background:#fff7e3}
   .w .n{font-weight:700;color:var(--red);width:34px;font-size:18px}
-  .w img{width:44px;height:44px;border-radius:50%;border:3px solid #ffd93b;object-fit:cover}
-  .w .nm{font-weight:600;font-size:18px}
+  .w img{width:44px;height:44px;border-radius:50%;border:3px solid var(--yellow);object-fit:cover}
+  .w .nm{font-weight:600;font-size:18px;flex:1}
+  .w .via{font-size:18px}
   .empty{color:var(--mut);padding:12px 4px}
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-  /* overlays */
+
+  /* ---------- home tablet ---------- */
+  #home{align-items:center;justify-content:center}
+  .tablet{position:relative;width:min(900px,92vw);height:min(600px,84vh);background:#fff3c4;border-radius:46px;padding:22px;
+    box-shadow:0 30px 80px rgba(90,62,27,.25),inset 0 0 0 4px #fff;border:14px solid #fff8ea}
+  .screen{position:relative;height:100%;border-radius:28px;overflow:hidden;
+    background:radial-gradient(circle at 20% 15%,#fffdf4 0,#fff3c8 45%,#ffe89a 100%);display:flex;flex-direction:column;align-items:center}
+  .screen .bar{width:100%;display:flex;justify-content:space-between;padding:10px 22px;font-size:15px;font-weight:600;color:var(--mut)}
+  .screen h2{font-size:44px;color:var(--red);text-shadow:0 3px 0 #fff;margin-top:6px}
+  .screen h2 span{color:var(--green)}
+  .screen .sub{font-size:18px;color:var(--mut);margin-top:2px}
+  .apps{display:grid;grid-template-columns:repeat(4,150px);gap:26px;margin-top:38px}
+  .app{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;border:0;background:none;font-family:inherit}
+  .app .ico{position:relative;width:130px;height:130px;border-radius:34px;display:flex;align-items:center;justify-content:center;font-size:64px;
+    box-shadow:0 8px 0 rgba(0,0,0,.08),0 14px 24px rgba(90,62,27,.18);transition:transform .15s}
+  .app:hover .ico{transform:translateY(-6px) rotate(-2deg)}
+  .app .lbl{font-size:18px;font-weight:700;color:var(--ink)}
+  .ico.i-egg{background:linear-gradient(160deg,#fffdf4,#ffe9a8)}
+  .ico.i-race{background:linear-gradient(160deg,#c9f2d2,#7fd796)}
+  .ico.i-set{background:linear-gradient(160deg,#ffe0e0,#ffb3b3)}
+  .ico.i-win{background:linear-gradient(160deg,#e3ecff,#a9c3ff)}
+  .ico .hat{position:absolute;top:-22px;right:-10px;font-size:40px;transform:rotate(18deg)}
+  .wreath{position:absolute;top:-34px;left:-34px;width:110px;height:110px;z-index:2}
+  .homebtn{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:140px;height:8px;border-radius:9px;background:#e8d9a8}
+
+  /* ---------- eggs ---------- */
+  .nest{position:relative;flex:1;width:100%;max-width:1000px}
+  .egg{position:absolute;cursor:pointer;transition:left .28s cubic-bezier(.4,1.4,.6,1),top .28s cubic-bezier(.4,1.4,.6,1),transform .2s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+  .egg:hover{transform:translateY(-6px) rotate(-3deg)}
+  .egg.wob{animation:wob .25s ease-in-out infinite}
+  @keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+  .egg svg{width:100%;height:100%;display:block}
+
+  /* ---------- race ---------- */
+  .race-stage{background:#bfe6a6}
+  .track{position:relative;flex:1;width:100%;overflow:hidden}
+  .lane{position:absolute;left:0;right:0}
+  .lane:nth-child(odd){background:#a9db8e}
+  .lane:nth-child(even){background:#bde7a3}
+  .startline{position:absolute;top:0;bottom:0;width:6px;background:#fff;opacity:.9}
+  .finish{position:absolute;top:0;bottom:0;width:22px;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/22px 22px}
+  .runner{position:absolute;left:0;display:flex;align-items:center;will-change:transform;z-index:2}
+  .runner .tag{background:#fff;color:#c0392b;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:4px;box-shadow:0 2px 4px rgba(0,0,0,.12);white-space:nowrap}
+  .runner .ch{position:relative}
+  .runner .ch svg{display:block;width:100%;height:100%;overflow:visible}
+  .runner .bub{position:absolute;top:-6px;right:-14px;font-size:120%;opacity:0;transition:opacity .2s}
+  .runner.ev .bub{opacity:1}
+  .runner.trip .ch{animation:tumble .8s ease-in-out}
+  @keyframes tumble{0%{transform:rotate(0)}40%{transform:rotate(80deg) translateY(10%)}100%{transform:rotate(0)}}
+  .runner.nap .ch{transform:rotate(-12deg)}
+  .runner.peck .ch{animation:peck .25s ease-in-out infinite}
+  @keyframes peck{50%{transform:rotate(18deg) translateY(6%)}}
+  .runner .zoom{position:absolute;right:100%;top:30%;font-size:110%;opacity:0}
+  .runner.sprint .zoom{opacity:1;animation:zoomfx .2s linear infinite}
+  @keyframes zoomfx{50%{transform:translateX(-6px)}}
+  /* running legs + bob */
+  .leg{transform-box:fill-box;transform-origin:50% 0}
+  .running .leg.l{animation:legL .2s ease-in-out infinite alternate}
+  .running .leg.r{animation:legL .2s ease-in-out infinite alternate-reverse}
+  @keyframes legL{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+  .running .bodyg{animation:bodybob .2s ease-in-out infinite alternate}
+  @keyframes bodybob{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+  .running .wing{transform-box:fill-box;transform-origin:80% 20%;animation:flap .16s ease-in-out infinite alternate}
+  .running .wing.r{transform-origin:20% 20%;animation-direction:alternate-reverse}
+  @keyframes flap{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+  .runner.stop .leg,.runner.stop .bodyg,.runner.stop .wing{animation:none!important}
+  .countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:180px;font-weight:700;color:#fff;
+    text-shadow:0 8px 0 var(--red),0 0 30px rgba(0,0,0,.25);pointer-events:none;z-index:5}
+  .countdown span{animation:cd .8s ease-out}
+  @keyframes cd{from{transform:scale(2.2);opacity:0}30%{opacity:1}to{transform:scale(1)}}
+  .banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-size:30px;font-weight:700;
+    padding:6px 26px;border-radius:99px;z-index:6;display:none;box-shadow:0 6px 0 #a52626;animation:pulse .5s ease-in-out infinite alternate}
+  .banner.on{display:block}
+  @keyframes pulse{to{transform:translateX(-50%) scale(1.08)}}
+  .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
+  .flash.on{animation:flash .6s ease-out}
+  @keyframes flash{0%{opacity:.95}100%{opacity:0}}
+  .race-stage.slowmo .track{filter:saturate(1.25) contrast(1.05)}
+
+  /* ---------- overlays ---------- */
   .ov{position:fixed;inset:0;z-index:10;background:rgba(40,26,8,.45);display:none;align-items:center;justify-content:center}
   .ov.on{display:flex}
   .card{background:var(--cream);border-radius:30px;padding:24px 30px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;max-height:92vh;overflow:auto}
-  /* reveal */
   .reveal{position:relative;width:min(560px,92vw);height:min(660px,90vh);display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
   .rv-title{position:absolute;top:0;left:0;right:0;font-size:34px;font-weight:700;color:#fff;text-shadow:0 3px 0 var(--red),0 0 18px rgba(0,0,0,.25);opacity:0;transition:opacity .4s}
   .rv-title.on{opacity:1}
@@ -73,7 +149,6 @@
   .confetti{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
   .confetti i{position:absolute;width:10px;height:14px;border-radius:3px;animation:conf 2.4s cubic-bezier(.2,.6,.4,1) forwards}
   @keyframes conf{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
-  /* settings + summary */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin:14px 0;width:min(820px,88vw)}
   .pc{background:#fff;border-radius:18px;padding:8px 6px;cursor:pointer;border:3px solid transparent;position:relative;user-select:none}
   .pc.on{border-color:var(--green)}
@@ -83,13 +158,13 @@
   .locked .pc{cursor:not-allowed}
   .sum-item{background:#fff;border-radius:18px;padding:6px;position:relative}
   .sum-item .rk{position:absolute;top:4px;left:8px;font-weight:700;color:var(--red);font-size:20px}
+  .sum-item .vi{position:absolute;top:4px;right:8px;font-size:18px}
   .sum-item svg{width:100%;height:130px}
   .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .note{color:var(--mut);font-size:15px;margin-top:4px}
-  /* pretty pop-up */
   #popOv{z-index:20;background:rgba(40,26,8,.5);backdrop-filter:blur(3px)}
   .pop{background:var(--cream);border-radius:28px;padding:26px 30px 22px;width:min(420px,90vw);text-align:center;
-    box-shadow:0 24px 70px rgba(0,0,0,.35);border:4px solid #ffd93b;animation:popin .35s cubic-bezier(.3,1.6,.5,1)}
+    box-shadow:0 24px 70px rgba(0,0,0,.35);border:4px solid var(--yellow);animation:popin .35s cubic-bezier(.3,1.6,.5,1)}
   @keyframes popin{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
   .pop .ic{font-size:56px;line-height:1;animation:bob 1.6s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -100,23 +175,61 @@
 </head>
 <body>
 <div class="snow" id="snow"></div>
-<div class="app">
+
+<!-- ================= HOME TABLET ================= -->
+<div class="view" id="home">
+  <div class="tablet">
+    <svg class="wreath" viewBox="0 0 110 110"><circle cx="55" cy="55" r="36" fill="none" stroke="#2f9a4a" stroke-width="18"/>
+      <circle cx="55" cy="55" r="36" fill="none" stroke="#45b866" stroke-width="6" stroke-dasharray="4 10"/>
+      <g fill="#e23b3b"><circle cx="30" cy="35" r="5"/><circle cx="80" cy="32" r="5"/><circle cx="88" cy="66" r="5"/><circle cx="60" cy="90" r="5"/><circle cx="24" cy="70" r="5"/></g>
+      <path d="M55 82 l-16 14 l6 3 l10 -9 l10 9 l6 -3 z" fill="#d63a3a"/><circle cx="55" cy="84" r="6" fill="#ff5c5c"/></svg>
+    <div class="screen">
+      <div class="bar"><span id="clock"></span><span>🎄 Merry Christmas!</span><span>🔋 100%</span></div>
+      <h2>🐥 Chick <span>Games</span></h2>
+      <div class="sub" id="homeStatus"></div>
+      <div class="apps">
+        <button class="app" id="appEgg"><div class="ico i-egg">🐣<span class="hat">🎅</span></div><div class="lbl">Egg Raffle</div></button>
+        <button class="app" id="appRace"><div class="ico i-race">🏁<span class="hat">🎅</span></div><div class="lbl">Chick Race</div></button>
+        <button class="app" id="appSet"><div class="ico i-set">⚙️</div><div class="lbl">Players</div></button>
+        <button class="app" id="appWin"><div class="ico i-win">🏆</div><div class="lbl">Winners</div></button>
+      </div>
+    </div>
+    <div class="homebtn"></div>
+  </div>
+</div>
+
+<!-- ================= GAME VIEW (shared by both games) ================= -->
+<div class="view" id="game">
   <header>
-    <h1>🐣 Chick <span>Egg</span> Raffle</h1>
+    <h1 id="gameTitle"></h1>
     <div class="status" id="status"></div>
     <div class="tools">
+      <button class="btn" id="homeBtn">🏠 Home</button>
+      <button class="btn yel" id="switchBtn"></button>
       <button class="btn" id="setBtn">⚙️ Players</button>
       <button class="btn" id="sndBtn">🔊</button>
       <button class="btn" id="restartBtn">↺ Start over</button>
     </div>
   </header>
   <main>
-    <section class="stage">
-      <div class="hint" id="hint"></div>
+    <!-- eggs -->
+    <section class="stage egg-stage" id="eggStage">
+      <div class="hint" id="eggHint"></div>
       <div class="nest" id="nest"></div>
       <div class="controls">
         <button class="btn green big" id="shuffleBtn">🔀 Shuffle</button>
-        <button class="btn red big" id="summaryBtn" style="display:none">🎉 See all winners</button>
+        <button class="btn red big summaryBtn" style="display:none">🎉 See all winners</button>
+      </div>
+    </section>
+    <!-- race -->
+    <section class="stage race-stage" id="raceStage" style="display:none">
+      <div class="hint" id="raceHint"></div>
+      <div class="track" id="track"></div>
+      <div class="banner" id="banner">📸 PHOTO FINISH!</div>
+      <div class="flash" id="flash"></div>
+      <div class="controls">
+        <button class="btn red big" id="goBtn">🏁 Start race</button>
+        <button class="btn red big summaryBtn" style="display:none">🎉 See all winners</button>
       </div>
     </section>
     <aside>
@@ -134,7 +247,7 @@
     <div class="rv-egg" id="rvEgg"></div>
     <div class="rv-btns" id="rvBtns">
       <button class="btn big" id="redrawBtn">↺ Redraw</button>
-      <button class="btn red big" id="nextBtn">Next draw ▶</button>
+      <button class="btn red big" id="nextBtn">Next ▶</button>
     </div>
   </div>
 </div>
@@ -151,13 +264,14 @@
 </div></div>
 <!-- summary -->
 <div class="ov" id="sumOv"><div class="card">
-  <h2 style="color:var(--red);font-size:32px">🎉 All Winners 🎉</h2>
+  <h2 style="color:var(--red);font-size:32px" id="sumTitle">🎉 All Winners 🎉</h2>
   <div class="grid" id="sumGrid"></div>
   <div class="row">
     <button class="btn" id="sumClose">Close</button>
     <button class="btn red" id="sumRestart">↺ Start over</button>
   </div>
 </div></div>
+<!-- pop-up -->
 <div class="ov" id="popOv"><div class="pop" id="pop">
   <div class="ic" id="popIc"></div><h3 id="popT"></h3><p id="popM"></p>
   <div class="row"><button class="btn" id="popNo">Cancel</button><button class="btn red" id="popYes">OK</button></div>
@@ -171,12 +285,15 @@
 // =====================================================================
 const PLAYERS = ['Aly','Angelica','Anne','Brianne','Christian','Cole','Dhang','Harold',
                  'Joel','Jolina','Karina','Marisol','Nikol','Paulo','Robert','Shen'];
+const RACE_SECONDS = 13;    // race length (before the slow-motion photo finish)
 
 const KEY = 'chickEggRaffle.v1';
 const $ = id => document.getElementById(id);
-let st = load();               // { included:[], winners:[] }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let st = load();               // { included:[], winners:[], via:{name:'egg'|'race'}, view:'home'|'egg'|'race' }
 let eggs = [];                 // [{name, el, slot}]
-let busy = false, soundOn = true, current = null, uidN = 0;
+let runners = [];              // [{name, el, ...}]
+let busy = false, soundOn = true, current = null, uidN = 0, mode = 'home';
 
 function load(){
   try {
@@ -184,25 +301,26 @@ function load(){
     if (s && Array.isArray(s.included) && Array.isArray(s.winners)) {
       s.included = s.included.filter(n => PLAYERS.includes(n));
       s.winners = s.winners.filter(n => s.included.includes(n));
+      s.via = s.via || {};
       return s;
     }
   } catch (e) {}
-  return { included: PLAYERS.slice(), winners: [] };
+  return { included: PLAYERS.slice(), winners: [], via: {}, view: 'home' };
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 function remaining(){ return st.included.filter(n => !st.winners.includes(n)); }
 function rnd(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function rand(){ return rnd(1e9) / 1e9; }
 function shuffled(arr){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function head(n){ return 'heads/' + encodeURIComponent(n) + '.jpg'; }
 
-// ---------------- artwork ----------------
+// ======================= ARTWORK =======================
 function eggSVG(id){
   return `<svg viewBox="0 0 180 230" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="eg${id}" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fffdf6"/><stop offset=".75" stop-color="#f6ead2"/><stop offset="1" stop-color="#e5d3ae"/></radialGradient></defs>
   <path d="M90 6 C 40 6 8 110 8 150 C 8 200 45 226 90 226 C 135 226 172 200 172 150 C 172 110 140 6 90 6 Z" fill="url(#eg${id})"/>
   <g fill="#e8c98a" opacity=".8"><circle cx="62" cy="90" r="8"/><circle cx="118" cy="62" r="6"/><circle cx="132" cy="160" r="9"/><circle cx="48" cy="168" r="6"/><circle cx="92" cy="200" r="7"/><circle cx="100" cy="122" r="5"/></g></svg>`;
 }
-// Reveal egg: top half, bottom half and crack line (same egg shape, split by a zigzag)
 function bigEggSVG(){
   const egg = 'M90 6 C 40 6 8 110 8 150 C 8 200 45 226 90 226 C 135 226 172 200 172 150 C 172 110 140 6 90 6 Z';
   const zig = 'M0 128 L22 112 L40 132 L60 108 L80 134 L100 110 L120 134 L140 108 L160 130 L180 114';
@@ -213,51 +331,98 @@ function bigEggSVG(){
   return `<div class="bot">${part('cbot')}</div><div class="top">${part('ctop')}</div>
     <svg class="crack" viewBox="0 0 180 230" style="position:absolute;inset:0;width:100%;height:100%"><path d="M30 120 L40 132 L60 108 L80 134 L100 110 L120 134 L140 108 L150 122" fill="none" stroke="#8a6a2c" stroke-width="4" stroke-linejoin="round"/></svg>`;
 }
-// The approved chick: photo bobblehead, level Santa hat, striped scarf, name tag
+// The approved chick. opts: shell (broken shell pieces), tag (name tag, default on), race (light version with moving legs/wings, no shadows)
 function chickSVG(name, opts){
   opts = opts || {};
-  const u = 'c' + (++uidN), hx = 430, hy = 250;
-  const shell = opts.shell ? `<g filter="url(#sh${u})">
+  const u = 'c' + (++uidN), hx = 430, hy = 250, race = !!opts.race;
+  const sh = race ? '' : ` filter="url(#sh${u})"`;
+  const shell = opts.shell ? `<g${sh}>
     <path d="M300 538 c -6 -30 10 -52 34 -54 l -6 14 l 12 6 l -4 14 l 14 4 c 0 14 -8 22 -20 24 c -14 2 -26 -1 -30 -8 z" fill="url(#eg${u})" stroke="#e5d3ae" stroke-width="2"/>
     <path d="M530 540 c 4 -28 24 -44 46 -40 l -8 12 l 12 8 l -8 10 l 12 8 c -6 10 -18 14 -30 12 c -12 -2 -22 -4 -24 -10 z" fill="url(#eg${u})" stroke="#e5d3ae" stroke-width="2"/></g>` : '';
-  const tag = opts.tag === false ? '' : `<g filter="url(#sh${u})"><rect x="350" y="558" width="160" height="44" rx="22" fill="#fff"/></g>
-    <text x="430" y="589" text-anchor="middle" font-family="Fredoka,Arial Rounded MT Bold,Arial" font-weight="700" font-size="${name.length > 9 ? 22 : 25}" fill="#c0392b">${esc(name)}</text>`;
-  const vb = opts.shell ? '290 80 315 530' : '305 80 250 530';
-  return `<svg viewBox="${opts.tag === false ? '305 80 250 460' : vb}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  const showTag = !race && opts.tag !== false;
+  const tag = showTag ? `<g${sh}><rect x="350" y="558" width="160" height="44" rx="22" fill="#fff"/></g>
+    <text x="430" y="589" text-anchor="middle" font-family="Fredoka,Arial Rounded MT Bold,Arial" font-weight="700" font-size="${name.length > 9 ? 22 : 25}" fill="#c0392b">${esc(name)}</text>` : '';
+  const vb = !showTag ? '305 70 250 470' : opts.shell ? '290 80 315 530' : '305 80 250 530';
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <defs>
    <radialGradient id="bd${u}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3a6"/><stop offset=".7" stop-color="#ffd93b"/><stop offset="1" stop-color="#f5b800"/></radialGradient>
    <radialGradient id="eg${u}" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fffdf6"/><stop offset=".75" stop-color="#f6ead2"/><stop offset="1" stop-color="#e5d3ae"/></radialGradient>
    <clipPath id="hd${u}"><circle cx="${hx}" cy="${hy}" r="104"/></clipPath>
    <pattern id="st${u}" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="22" height="22" fill="#e23b3b"/><rect width="11" height="22" fill="#2f9a4a"/></pattern>
-   <filter id="sh${u}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".18"/></filter>
+   ${race ? '' : `<filter id="sh${u}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".18"/></filter>`}
   </defs>
   ${shell}
-  <g filter="url(#sh${u})">
-   <path d="M395 505 l-14 18 m14 -18 l0 22 m0 -22 l14 18" stroke="#f08a1c" stroke-width="7" stroke-linecap="round" fill="none"/>
-   <path d="M465 505 l-14 18 m14 -18 l0 22 m0 -22 l14 18" stroke="#f08a1c" stroke-width="7" stroke-linecap="round" fill="none"/>
-   <ellipse cx="430" cy="430" rx="92" ry="85" fill="url(#bd${u})"/>
-   <path d="M343 420 c -30 -6 -42 22 -30 40 c 10 14 34 10 40 -6 z" fill="#ffcc1f"/>
-   <path d="M517 420 c 30 -6 42 22 30 40 c -10 14 -34 10 -40 -6 z" fill="#ffcc1f"/>
-   <ellipse cx="430" cy="455" rx="48" ry="38" fill="#fff6b8" opacity=".7"/>
-   <path d="M350 365 C 390 395 470 395 510 365 L 514 392 C 470 420 390 420 346 392 Z" fill="url(#st${u})"/>
-   <path d="M470 395 l 24 0 l -6 64 l -20 -4 z" fill="url(#st${u})"/>
-   <g stroke="#fff" stroke-width="3"><path d="M472 459 l-2 10"/><path d="M480 460 l-1 10"/><path d="M488 460 l0 10"/></g>
-   <circle cx="${hx}" cy="${hy}" r="112" fill="#ffd93b"/>
-   <circle cx="${hx}" cy="${hy}" r="104" fill="#fff"/>
-   <image href="${head(name)}" xlink:href="${head(name)}" x="${hx-104}" y="${hy-104}" width="208" height="208" clip-path="url(#hd${u})" preserveAspectRatio="xMidYMid slice"/>
-   <g transform="translate(0 4)">
-    <path d="M345 170 C 370 60 470 40 540 100 C 490 100 480 140 500 170 Z" fill="#e23b3b"/>
-    <rect x="332" y="152" width="186" height="34" rx="17" fill="#fff"/>
-    <circle cx="542" cy="100" r="19" fill="#fff"/>
+  <g${sh}>
+   <g class="leg l"><path d="M395 492 L395 505 l-14 18 m14 -18 l0 22 m0 -22 l14 18" stroke="#f08a1c" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+   <g class="leg r"><path d="M465 492 L465 505 l-14 18 m14 -18 l0 22 m0 -22 l14 18" stroke="#f08a1c" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+   <g class="bodyg">
+    <ellipse cx="430" cy="430" rx="92" ry="85" fill="url(#bd${u})"/>
+    <path class="wing l" d="M343 420 c -30 -6 -42 22 -30 40 c 10 14 34 10 40 -6 z" fill="#ffcc1f"/>
+    <path class="wing r" d="M517 420 c 30 -6 42 22 30 40 c -10 14 -34 10 -40 -6 z" fill="#ffcc1f"/>
+    <ellipse cx="430" cy="455" rx="48" ry="38" fill="#fff6b8" opacity=".7"/>
+    <path d="M350 365 C 390 395 470 395 510 365 L 514 392 C 470 420 390 420 346 392 Z" fill="url(#st${u})"/>
+    <path d="M470 395 l 24 0 l -6 64 l -20 -4 z" fill="url(#st${u})"/>
+    <g stroke="#fff" stroke-width="3"><path d="M472 459 l-2 10"/><path d="M480 460 l-1 10"/><path d="M488 460 l0 10"/></g>
+    <circle cx="${hx}" cy="${hy}" r="112" fill="#ffd93b"/>
+    <circle cx="${hx}" cy="${hy}" r="104" fill="#fff"/>
+    <image href="${head(name)}" xlink:href="${head(name)}" x="${hx-104}" y="${hy-104}" width="208" height="208" clip-path="url(#hd${u})" preserveAspectRatio="xMidYMid slice"/>
+    <g transform="translate(0 4)">
+     <path d="M345 170 C 370 60 470 40 540 100 C 490 100 480 140 500 170 Z" fill="#e23b3b"/>
+     <rect x="332" y="152" width="186" height="34" rx="17" fill="#fff"/>
+     <circle cx="542" cy="100" r="19" fill="#fff"/>
+    </g>
    </g>
   </g>
   ${tag}
 </svg>`;
 }
 
-// ---------------- nest layout ----------------
+// ======================= VIEWS =======================
+function show(view){
+  mode = view; st.view = view; save();
+  $('home').classList.toggle('on', view === 'home');
+  $('game').classList.toggle('on', view !== 'home');
+  if (view === 'egg') {
+    $('gameTitle').innerHTML = '🐣 Chick <span>Egg</span> Raffle';
+    $('switchBtn').textContent = '🔀 Switch to Race 🏁';
+    $('eggStage').style.display = ''; $('raceStage').style.display = 'none';
+    buildNest();
+  } else if (view === 'race') {
+    $('gameTitle').innerHTML = '🏁 Chick <span>Race</span>';
+    $('switchBtn').textContent = '🔀 Switch to Eggs 🥚';
+    $('eggStage').style.display = 'none'; $('raceStage').style.display = '';
+    buildTrack();
+  }
+  render();
+}
+$('appEgg').onclick = () => show('egg');
+$('appRace').onclick = () => show('race');
+$('appSet').onclick = openSettings;
+$('appWin').onclick = () => openSummary(false);
+$('homeBtn').onclick = () => { if (!busy) show('home'); };
+$('switchBtn').onclick = () => { if (!busy) show(mode === 'egg' ? 'race' : 'egg'); };
+
+function render(){
+  const total = st.included.length, done = st.winners.length, left = total - done;
+  const s = left > 0 ? `Draw <b>${done + 1}</b> of ${total} · ${left} chick${left === 1 ? '' : 's'} left` : `All <b>${total}</b> winners drawn! 🎉`;
+  $('status').innerHTML = s; $('homeStatus').innerHTML = s.replace(/<\/?b>/g, '');
+  $('eggHint').textContent = left === 0 ? 'Every chick has hatched!' : left === 1 ? 'Last egg! Tap it to hatch 🐣' : 'Press Shuffle, then tap any egg 🐣';
+  $('raceHint').textContent = left === 0 ? 'Every chick has finished!' : left === 1 ? 'Only one chick left: a victory lap! 🏃' : 'Press Start race. Who will cross the finish line first? 🏁';
+  $('shuffleBtn').style.display = left > 1 ? '' : 'none';
+  $('goBtn').style.display = left > 0 ? '' : 'none';
+  document.querySelectorAll('.summaryBtn').forEach(b => b.style.display = left === 0 && total > 0 ? '' : 'none');
+  const wl = $('wlist');
+  wl.innerHTML = st.winners.length ? st.winners.map((n, i) =>
+    `<div class="w"><span class="n">#${i + 1}</span><img src="${head(n)}" alt=""><span class="nm">${esc(n)}</span><span class="via">${st.via[n] === 'race' ? '🏁' : '🥚'}</span></div>`).join('')
+    : '<div class="empty">No winners yet!</div>';
+  wl.scrollTop = wl.scrollHeight;
+}
+function clock(){ const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+setInterval(clock, 10000); clock();
+
+// ======================= EGG RAFFLE =======================
 function slotsFor(n, W, H){
-  const cols = n <= 4 ? n : n <= 8 ? Math.ceil(n / 2) : n <= 12 ? Math.ceil(n / 3) : Math.ceil(n / 4) ;
+  const cols = n <= 4 ? n : n <= 8 ? Math.ceil(n / 2) : n <= 12 ? Math.ceil(n / 3) : Math.ceil(n / 4);
   const rows = Math.ceil(n / cols);
   const ew = Math.min(130, (W - 40) / cols * 0.78, (H - 20) / rows * 0.78 * 180 / 230);
   const eh = ew * 230 / 180, gx = (W - 40) / cols, gy = (H - 20) / rows;
@@ -274,34 +439,18 @@ function buildNest(){
   shuffled(remaining()).forEach((name, i) => {
     const el = document.createElement('div');
     el.className = 'egg'; el.innerHTML = eggSVG('n' + i);
-    el.addEventListener('click', () => pickEgg(name));
     nest.appendChild(el);
-    eggs.push({ name, el, slot: i });
+    const e = { name, el, slot: i }; el.addEventListener('click', () => pickEgg(e.name)); eggs.push(e);
   });
-  layout();
+  layoutEggs();
 }
-function layout(){
+function layoutEggs(){
   const nest = $('nest'), W = nest.clientWidth, H = nest.clientHeight;
+  if (!W || !H) return;
   const slots = slotsFor(eggs.length, W, H);
   eggs.forEach(e => { const s = slots[e.slot]; Object.assign(e.el.style, { left: s.x + 'px', top: s.y + 'px', width: s.w + 'px', height: s.h + 'px' }); });
 }
-window.addEventListener('resize', layout);
-
-// ---------------- UI ----------------
-function render(){
-  const total = st.included.length, done = st.winners.length, left = total - done;
-  $('status').innerHTML = left > 0 ? `Draw <b>${done + 1}</b> of ${total} · ${left} egg${left === 1 ? '' : 's'} left`
-                                   : `All <b>${total}</b> winners drawn! 🎉`;
-  $('hint').textContent = left === 0 ? 'Every chick has hatched!' : left === 1 ? 'Last egg! Tap it to hatch 🐣' : 'Press Shuffle, then tap any egg 🐣';
-  $('shuffleBtn').style.display = left > 1 ? '' : 'none';
-  $('summaryBtn').style.display = left === 0 && total > 0 ? '' : 'none';
-  $('setBtn').disabled = false;
-  const wl = $('wlist');
-  wl.innerHTML = st.winners.length ? st.winners.map((n, i) =>
-    `<div class="w"><span class="n">#${i + 1}</span><img src="${head(n)}" alt=""><span class="nm">${esc(n)}</span></div>`).join('')
-    : '<div class="empty">No winners yet. Hatch the first egg!</div>';
-  wl.scrollTop = wl.scrollHeight;
-}
+window.addEventListener('resize', () => { if (mode === 'egg') layoutEggs(); if (mode === 'race' && !busy) buildTrack(); });
 
 async function shuffleEggs(){
   if (busy || eggs.length < 2) return;
@@ -310,24 +459,23 @@ async function shuffleEggs(){
   for (let k = 0; k < 7; k++) {
     const order = shuffled(eggs.map((_, i) => i));
     eggs.forEach((e, i) => e.slot = order[i]);
-    layout(); snd.shuffle();
+    layoutEggs(); snd.shuffle();
     await sleep(300);
   }
-  // final secret re-assignment of names to eggs
-  const names = shuffled(eggs.map(e => e.name));
-  eggs.forEach((e, i) => { e.name = names[i]; const el2 = e.el.cloneNode(true); el2.classList.remove('wob'); e.el.replaceWith(el2); e.el = el2; el2.addEventListener('click', () => pickEgg(e.name)); });
+  const names = shuffled(eggs.map(e => e.name));   // secret re-assignment of names to eggs
+  eggs.forEach((e, i) => { e.name = names[i]; e.el.classList.remove('wob'); });
   busy = false; $('shuffleBtn').disabled = false;
 }
+$('shuffleBtn').onclick = shuffleEggs;
 
 async function pickEgg(name){
   if (busy || !remaining().includes(name)) return;
   busy = true; current = name;
   const n = st.winners.length + 1, last = remaining().length === 1;
-  st.winners.push(name); save();
-  // overlay
+  st.winners.push(name); st.via[name] = 'egg'; save();
   $('rvTitle').className = 'rv-title'; $('rvTitle').textContent = '';
   $('rvEgg').className = 'rv-egg'; $('rvEgg').innerHTML = bigEggSVG(); $('rvEgg').style.display = '';
-  $('rvChick').className = 'rv-chick'; $('rvChick').innerHTML = chickSVG(name, { shell: true });
+  $('rvChick').className = 'rv-chick'; $('rvChick').style.width = ''; $('rvChick').innerHTML = chickSVG(name, { shell: true });
   $('rvBtns').className = 'rv-btns';
   $('nextBtn').textContent = last ? '🎉 See all winners' : 'Next draw ▶';
   $('rvOv').classList.add('on');
@@ -338,29 +486,160 @@ async function pickEgg(name){
   await sleep(450);
   $('rvEgg').classList.add('open'); snd.crack(true);
   await sleep(120);
+  celebrate(name, n, last);
+}
+
+// ======================= CHICK RACE =======================
+function buildTrack(){
+  const tr = $('track'); tr.innerHTML = ''; runners = [];
+  const names = shuffled(remaining()), n = names.length;
+  const W = tr.clientWidth, H = tr.clientHeight;
+  if (!W || !H) return;
+  const laneH = H / Math.max(n, 1);
+  const chH = Math.min(laneH * 1.25, 190), chW = chH * 250 / 470;
+  const tagSize = Math.max(11, Math.min(20, laneH * 0.32));
+  const finishX = W - 40;
+  names.forEach((name, i) => {
+    const lane = document.createElement('div'); lane.className = 'lane';
+    Object.assign(lane.style, { top: i * laneH + 'px', height: laneH + 'px' }); tr.appendChild(lane);
+  });
+  const sl = document.createElement('div'); sl.className = 'startline'; tr.appendChild(sl);
+  const fl = document.createElement('div'); fl.className = 'finish'; fl.style.left = finishX + 'px'; tr.appendChild(fl);
+  names.forEach((name, i) => {
+    const el = document.createElement('div'); el.className = 'runner';
+    el.innerHTML = `<span class="tag" style="font-size:${tagSize}px">${esc(name)}</span><div class="ch" style="width:${chW}px;height:${chH}px">${chickSVG(name, { race: true })}<span class="bub"></span><span class="zoom">💨</span></div>`;
+    el.style.top = (i * laneH + laneH / 2 - chH / 2) + 'px'; el.style.zIndex = 2 + i;
+    tr.appendChild(el);
+    runners.push({ name, el, lane: i });
+  });
+  // measure: line the chick's front (right edge) up with the start line
+  const startX = 14 + Math.max(0, ...runners.map(r => r.el.offsetWidth));
+  sl.style.left = startX + 'px';
+  runners.forEach(r => { r.w = r.el.offsetWidth; r.x0 = startX - r.w; r.x1 = finishX - r.w + 8; r.el.style.transform = `translateX(${r.x0}px)`; });
+}
+
+// Build a race script that ends with `winner` crossing first. Positions p(t) in [0..1] (1 = finish line).
+function raceScript(names, winner){
+  const T = RACE_SECONDS, SEG = 0.5, NS = Math.ceil(T / SEG) + 1, dt = 0.05, steps = Math.round(T / dt);
+  const others = names.filter(n => n !== winner);
+  const rival = others.length ? others[rnd(others.length)] : null;
+  const events = {};
+  shuffled(others.filter(n => n !== rival)).slice(0, Math.ceil(others.length / 3)).forEach(n => {
+    const type = ['trip', 'peck', 'nap'][rnd(3)];
+    const len = type === 'nap' ? 3 : 2, at = 5 + rnd(NS - 10);
+    events[n] = { type, from: at * SEG, to: (at + len) * SEG, at, len };
+  });
+  if (rival && others.length >= 2) events[rival] = { type: 'trip', from: (NS - 6) * SEG, to: (NS - 4.5) * SEG, at: NS - 6, len: 1.5 };
+  const finals = {};
+  finals[winner] = 1;
+  const runnerUp = rival || null;
+  shuffled(others).forEach(n => { finals[n] = 0.62 + rand() * 0.3; });
+  if (runnerUp) finals[runnerUp] = 0.975 + rand() * 0.015;   // photo-finish close
+  const script = {};
+  names.forEach(n => {
+    const sp = [];
+    for (let k = 0; k < NS; k++) sp.push(0.75 + rand() * 0.5);
+    for (let k = 1; k < NS; k++) sp[k] = (sp[k] + sp[k - 1]) / 2;             // smooth
+    if (n === winner) for (let k = 0; k < NS; k++) sp[k] *= k < NS * 0.55 ? 0.8 : k > NS * 0.72 ? 1.7 : 1.1;
+    if (n === rival) for (let k = 0; k < NS; k++) sp[k] *= k < NS * 0.7 ? 1.3 : 0.8;
+    const ev = events[n];
+    if (ev) for (let k = ev.at; k < ev.at + Math.ceil(ev.len); k++) if (k < NS) sp[k] = 0.04;
+    const cum = [0];
+    for (let i = 1; i <= steps; i++) { const t = i * dt, k = Math.min(NS - 2, Math.floor(t / SEG)), f = t / SEG - k; cum.push(cum[i - 1] + (sp[k] * (1 - f) + sp[k + 1] * f) * dt); }
+    const end = cum[steps];
+    script[n] = { p: cum.map(c => c / end * finals[n]), ev, sprintFrom: n === winner ? NS * 0.72 * SEG : 99 };
+  });
+  return { T, dt, steps, script };
+}
+function posAt(s, t, dt){ const i = Math.min(s.p.length - 1, t / dt), a = Math.floor(i), f = i - a; return a + 1 < s.p.length ? s.p[a] * (1 - f) + s.p[a + 1] * f : s.p[a]; }
+
+async function runRace(){
+  if (busy) return;
+  const left = remaining();
+  if (!left.length) return;
+  busy = true; $('goBtn').disabled = true; $('switchBtn').disabled = true; $('homeBtn').disabled = true;
+  buildTrack();
+  const winner = left[rnd(left.length)];         // fair pick FIRST, then the race is animated to match
+  const n = st.winners.length + 1, last = left.length === 1;
+  const R = raceScript(left, winner);
+  // countdown
+  const cd = document.createElement('div'); cd.className = 'countdown'; $('track').appendChild(cd);
+  for (const c of ['3', '2', '1']) { cd.innerHTML = `<span>${c}</span>`; snd.beep(false); await sleep(800); }
+  cd.innerHTML = '<span>GO!</span>'; snd.beep(true); setTimeout(() => cd.remove(), 700);
+  runners.forEach(r => r.el.classList.add('running'));
+  $('raceHint').textContent = left.length > 1 ? "And they're off! 🏃💨" : 'Victory lap! 🏃';
+  snd.cheer(R.T + 3);
+  // animate
+  await new Promise(resolve => {
+    let t = 0, prev = performance.now(), patter = 0, slow = false;
+    function frame(now){
+      let d = Math.min(0.05, (now - prev) / 1000); prev = now;
+      const wp = posAt(R.script[winner], t, R.dt);
+      if (!slow && t >= R.T - 1.3 && left.length > 1) { slow = true; $('banner').classList.add('on'); $('raceStage').classList.add('slowmo'); snd.slowmo(); }
+      t += d * (slow ? 0.33 : 1);
+      if ((patter += d) > 0.12) { patter = 0; snd.patter(); }
+      runners.forEach(r => {
+        const s = R.script[r.name], p = posAt(s, Math.min(t, R.T), R.dt);
+        r.el.style.transform = `translateX(${r.x0 + (r.x1 - r.x0) * p}px)`;
+        const ev = s.ev, inEv = ev && t >= ev.from && t < ev.to;
+        r.el.classList.toggle('ev', !!inEv); r.el.classList.toggle('stop', !!inEv && ev.type !== 'trip');
+        r.el.classList.toggle(inEv ? ev.type : '_', !!inEv);
+        if (ev && !inEv) r.el.classList.remove(ev.type);
+        if (inEv) r.el.querySelector('.bub').textContent = { trip: '😵', peck: '🌽', nap: '💤' }[ev.type];
+        r.el.classList.toggle('sprint', t >= s.sprintFrom && t < R.T);
+      });
+      if (t >= R.T) return resolve();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+  // finish
+  $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on'); snd.whistle(); snd.camera();
+  runners.forEach(r => { r.el.classList.remove('running', 'sprint'); r.el.classList.add('stop'); });
+  await sleep(900);
+  $('banner').classList.remove('on'); $('raceStage').classList.remove('slowmo');
+  current = winner; st.winners.push(winner); st.via[winner] = 'race'; save();
+  $('rvTitle').className = 'rv-title'; $('rvTitle').textContent = '';
+  $('rvEgg').style.display = 'none';
+  $('rvChick').className = 'rv-chick'; $('rvChick').style.width = 'min(230px,33vh)'; $('rvChick').innerHTML = chickSVG(winner, {});
+  $('rvBtns').className = 'rv-btns';
+  $('nextBtn').textContent = last ? '🎉 See all winners' : 'Next race ▶';
+  $('rvOv').classList.add('on');
+  await sleep(150);
+  $('goBtn').disabled = false; $('switchBtn').disabled = false; $('homeBtn').disabled = false;
+  celebrate(winner, n, last);
+}
+$('goBtn').onclick = runRace;
+
+// ======================= SHARED: reveal, redraw, next =======================
+async function celebrate(name, n, last){
   $('rvChick').classList.add('on'); snd.peep();
   $('rvTitle').textContent = '🏆 Winner #' + n + '!'; $('rvTitle').classList.add('on');
   confetti(last ? 220 : 120); snd.fanfare(last);
+  render();
   await sleep(900);
   $('rvBtns').classList.add('on');
   busy = false;
-  render();
 }
 function closeReveal(){ $('rvOv').classList.remove('on'); current = null; }
 $('nextBtn').onclick = () => {
   closeReveal();
-  eggs = eggs.filter(e => { if (!remaining().includes(e.name)) { e.el.remove(); return false; } return true; });
-  eggs.forEach((e, i) => e.slot = i); layout(); render();
-  if (!remaining().length) openSummary();
+  if (mode === 'egg') {
+    eggs = eggs.filter(e => { if (!remaining().includes(e.name)) { e.el.remove(); return false; } return true; });
+    eggs.forEach((e, i) => e.slot = i); layoutEggs();
+  } else buildTrack();
+  render();
+  if (!remaining().length) openSummary(true);
 };
 $('redrawBtn').onclick = () => {
   if (!current) return;
-  st.winners = st.winners.filter(n => n !== current); save();
+  const back = current;
+  st.winners = st.winners.filter(n => n !== back); delete st.via[back]; save();
   closeReveal(); render();
-  shuffleEggs();   // mix the returned egg back in
+  if (mode === 'egg') shuffleEggs(); else buildTrack();
 };
 
-// ---------------- settings ----------------
+// ======================= SETTINGS =======================
 function openSettings(){
   const locked = st.winners.length > 0;
   $('setNote').textContent = locked ? 'The draw has started. Press "Start over" to change players.' : 'Tap a chick to include or exclude them. At least 2 players.';
@@ -374,58 +653,59 @@ function openSettings(){
   });
   $('setOv').classList.add('on');
 }
-$('setBtn').onclick = openSettings;
+$('setBtn').onclick = () => { if (!busy) openSettings(); };
 $('allBtn').onclick = () => { st.included = PLAYERS.slice(); openSettings(); };
 $('noneBtn').onclick = () => { st.included = []; openSettings(); };
 $('setDone').onclick = () => {
   if (st.winners.length === 0 && st.included.length < 2) { popup({ icon: '⚠️', title: 'Not enough chicks', msg: 'Please include at least 2 players.', ok: 'OK' }); return; }
-  save(); $('setOv').classList.remove('on'); if (st.winners.length === 0) buildNest(); render();
+  save(); $('setOv').classList.remove('on');
+  if (st.winners.length === 0) { if (mode === 'egg') buildNest(); if (mode === 'race') buildTrack(); }
+  render();
 };
 
-// ---------------- summary + restart ----------------
-function openSummary(){
-  $('sumGrid').innerHTML = st.winners.map((n, i) => `<div class="sum-item"><span class="rk">#${i + 1}</span>${chickSVG(n)}</div>`).join('');
-  $('sumOv').classList.add('on'); confetti(160); snd.fanfare(true);
+// ======================= SUMMARY + RESTART =======================
+function openSummary(party){
+  $('sumTitle').textContent = remaining().length ? '🏆 Winners so far' : '🎉 All Winners 🎉';
+  $('sumGrid').innerHTML = st.winners.length ? st.winners.map((n, i) => `<div class="sum-item"><span class="rk">#${i + 1}</span><span class="vi">${st.via[n] === 'race' ? '🏁' : '🥚'}</span>${chickSVG(n)}</div>`).join('')
+    : '<p class="note" style="grid-column:1/-1">No winners yet. Open Egg Raffle or Chick Race to start!</p>';
+  $('sumOv').classList.add('on');
+  if (party) { confetti(160); snd.fanfare(true); }
 }
-$('summaryBtn').onclick = openSummary;
+document.querySelectorAll('.summaryBtn').forEach(b => b.onclick = () => openSummary(false));
 $('sumClose').onclick = () => $('sumOv').classList.remove('on');
-// Cute pop-up. Returns a Promise: true = yes/OK, false = cancel.
+
 function popup(o){
   return new Promise(res => {
     const ov = $('popOv');
-    $('popIc').textContent = o.icon || '🐣';
-    $('popT').textContent = o.title || '';
-    $('popM').textContent = o.msg || '';
-    $('popYes').textContent = o.ok || 'OK';
-    $('popYes').className = 'btn ' + (o.cancel ? 'red' : 'green');
-    $('popNo').style.display = o.cancel ? '' : 'none';
-    $('popNo').textContent = o.cancel || 'Cancel';
+    $('popIc').textContent = o.icon || '🐣'; $('popT').textContent = o.title || ''; $('popM').textContent = o.msg || '';
+    $('popYes').textContent = o.ok || 'OK'; $('popYes').className = 'btn ' + (o.cancel ? 'red' : 'green');
+    $('popNo').style.display = o.cancel ? '' : 'none'; $('popNo').textContent = o.cancel || 'Cancel';
     ov.classList.add('on');
     const pop = $('pop'); pop.style.animation = 'none'; pop.offsetHeight; pop.style.animation = '';
     const done = v => { ov.classList.remove('on'); document.removeEventListener('keydown', key); ov.onclick = null; res(v); };
     const key = e => { if (e.key === 'Escape') done(false); if (e.key === 'Enter') done(true); };
-    $('popYes').onclick = () => done(true);
-    $('popNo').onclick = () => done(false);
+    $('popYes').onclick = () => done(true); $('popNo').onclick = () => done(false);
     ov.onclick = e => { if (e.target === ov) done(false); };
     document.addEventListener('keydown', key);
     setTimeout(() => $('popYes').focus(), 50);
   });
 }
-
 async function restart(){
+  if (busy) return;
   if (st.winners.length) {
     const finished = remaining().length === 0;
     const ok = await popup(finished
-      ? { icon: '🥚', title: 'Start a new game?', msg: 'All winners will be cleared and the eggs go back to the nest. The player list is kept.', ok: 'Yes, new game', cancel: 'Cancel' }
+      ? { icon: '🥚', title: 'Start a new game?', msg: 'All winners will be cleared and every chick comes back. The player list is kept.', ok: 'Yes, new game', cancel: 'Cancel' }
       : { icon: '🐣', title: 'Start over?', msg: 'This clears all winners drawn so far. The player list is kept.', ok: 'Yes, start over', cancel: 'Cancel' });
     if (!ok) return;
   }
-  st.winners = []; save(); $('sumOv').classList.remove('on'); buildNest(); render();
+  st.winners = []; st.via = {}; save(); $('sumOv').classList.remove('on');
+  if (mode === 'egg') buildNest(); if (mode === 'race') buildTrack();
+  render();
 }
 $('restartBtn').onclick = restart; $('sumRestart').onclick = restart;
-$('shuffleBtn').onclick = shuffleEggs;
 
-// ---------------- confetti + snow ----------------
+// ======================= FX =======================
 function confetti(n){
   const box = $('confetti'), cols = ['#e23b3b', '#2f9a4a', '#ffd93b', '#4aa3ff', '#ff8fc7', '#fff'];
   for (let i = 0; i < n; i++) {
@@ -440,32 +720,45 @@ function confetti(n){
 }
 (function snow(){ const s = $('snow'); for (let i = 0; i < 40; i++) { const f = document.createElement('i'); const z = 3 + Math.random() * 6;
   Object.assign(f.style, { left: Math.random() * 100 + '%', width: z + 'px', height: z + 'px', animationDuration: (8 + Math.random() * 10) + 's', animationDelay: (-Math.random() * 18) + 's' }); s.appendChild(f); } })();
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// ---------------- sound (generated, no files) ----------------
+// ======================= SOUND (generated, no files) =======================
 const snd = (() => {
   let ctx = null;
   const ac = () => { if (!soundOn) return null; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { return null; } return ctx; };
-  function noise(dur, freq, gain, when){ const c = ac(); if (!c) return; const t = c.currentTime + (when || 0);
+  function noise(dur, freq, gain, when, type){ const c = ac(); if (!c) return; const t = c.currentTime + (when || 0);
     const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-    const s = c.createBufferSource(); s.buffer = b; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2;
+    const s = c.createBufferSource(); s.buffer = b; const f = c.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2;
     const g = c.createGain(); g.gain.value = gain; s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); }
   function tone(freq, dur, type, gain, when, slideTo){ const c = ac(); if (!c) return; const t = c.currentTime + (when || 0);
     const o = c.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
     const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02); }
+  function cheer(sec){ const c = ac(); if (!c) return; const t = c.currentTime;
+    const b = c.createBuffer(1, c.sampleRate * sec, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(); s.buffer = b; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.6;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 1); g.gain.linearRampToValueAtTime(0.11, t + sec - 2); g.gain.linearRampToValueAtTime(0.0001, t + sec);
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); }
   return {
     shuffle(){ noise(0.12, 900, 0.25); tone(320, 0.1, 'triangle', 0.05, 0, 520); },
     rattle(sec){ for (let t = 0; t < sec; t += 0.11) noise(0.05, 1800 + Math.random() * 800, 0.35, t); },
     crack(big){ noise(big ? 0.18 : 0.08, big ? 2600 : 3200, big ? 0.6 : 0.5); tone(big ? 140 : 200, 0.15, 'square', 0.06); },
     peep(){ [0, 0.18, 0.36].forEach((w, i) => tone(1800 + i * 150, 0.13, 'sine', 0.18, w, 2700 + i * 150)); },
-    fanfare(big){ const n = big ? [523, 659, 784, 1047, 784, 1047] : [523, 659, 784, 1047]; n.forEach((f, i) => tone(f, 0.35, 'triangle', 0.12, 0.45 + i * 0.13)); }
+    fanfare(big){ const n = big ? [523, 659, 784, 1047, 784, 1047] : [523, 659, 784, 1047]; n.forEach((f, i) => tone(f, 0.35, 'triangle', 0.12, 0.45 + i * 0.13)); },
+    beep(go){ tone(go ? 1046 : 660, go ? 0.5 : 0.22, 'square', 0.08); },
+    patter(){ noise(0.03, 500 + Math.random() * 300, 0.18); },
+    cheer,
+    slowmo(){ tone(400, 1.2, 'sawtooth', 0.04, 0, 120); },
+    whistle(){ const c = ac(); if (!c) return; const t = c.currentTime; const o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain();
+      o.frequency.value = 2900; l.frequency.value = 28; lg.gain.value = 120; l.connect(lg); lg.connect(o.frequency);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.02); g.gain.setValueAtTime(0.09, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+      o.connect(g); g.connect(c.destination); o.start(t); l.start(t); o.stop(t + 0.85); l.stop(t + 0.85); },
+    camera(){ noise(0.06, 4000, 0.4, 0, 'highpass'); noise(0.08, 2500, 0.3, 0.08, 'highpass'); }
   };
 })();
 $('sndBtn').onclick = () => { soundOn = !soundOn; $('sndBtn').textContent = soundOn ? '🔊' : '🔇'; };
 
-// ---------------- start ----------------
-buildNest(); render();
+// ======================= START =======================
+show(st.view === 'egg' || st.view === 'race' ? st.view : 'home');
 </script>
 </body>
 </html>
