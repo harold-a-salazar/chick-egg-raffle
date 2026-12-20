@@ -94,6 +94,9 @@
     display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.2)}
   a.app{text-decoration:none}
   .app .lbl{text-align:center;line-height:1.15}
+  .app .lbl small{font-size:.8em;color:var(--mut)}
+  .ico .nicon{width:78%;height:78%}
+  #gameTitle small{font-size:.55em;color:var(--mut)}
   @media (max-height:820px){
     .tablet{height:94vh;padding:16px}
     .screen h2{font-size:34px;margin-top:0}
@@ -307,7 +310,7 @@
         <button class="app" data-game="race"><div class="ico i-race">🏁<span class="hat">🎅</span></div><div class="lbl">Chick Race</div></button>
         <button class="app" data-game="sleigh"><div class="ico i-sleigh">🛷<span class="hat">🎅</span></div><div class="lbl">Santa's Sleigh</div></button>
         <button class="app" data-game="claw"><div class="ico i-claw">🧸<span class="hat">🎅</span></div><div class="lbl">Claw Machine</div></button>
-        <button class="app" data-game="nests"><div class="ico i-nests">🪺<span class="hat">🎅</span></div><div class="lbl">Musical Nests</div></button>
+        <button class="app" data-game="nests"><div class="ico i-nests"><svg class="nicon" viewBox="0 0 100 100"><circle cx="50" cy="44" r="20" fill="#ffd93b"/><circle cx="44" cy="40" r="2.6" fill="#222"/><circle cx="56" cy="40" r="2.6" fill="#222"/><path d="M46 47 L54 47 L50 53 Z" fill="#f08a1c"/><path d="M40 26 q4 -8 10 -2 q4 -8 10 0" stroke="#f5b800" stroke-width="3" fill="none"/><ellipse cx="50" cy="66" rx="40" ry="15" fill="#8a5a2b"/><ellipse cx="50" cy="60" rx="31" ry="8" fill="#5e3a1a"/><path d="M12 64 Q 34 52 52 72 M88 64 Q 66 52 48 72 M16 74 Q 50 60 84 74 M22 58 Q 50 78 78 58" stroke="#c58f52" stroke-width="3" fill="none"/><g fill="#2f9a4a"><circle cx="80" cy="30" r="6"/><rect x="84.5" y="8" width="3" height="23"/><path d="M87.5 8 q8 3 6 12 q-2 -6 -6 -6 z"/></g></svg><span class="hat">🎅</span></div><div class="lbl">Musical Nests<br><small>(Last Chick Standing)</small></div></button>
         <button class="app" data-game="corn"><div class="ico i-corn">🌽<span class="hat">🎅</span></div><div class="lbl">Corn Catch</div></button>
         <button class="app" id="appSet"><div class="ico i-set">⚙️</div><div class="lbl">Players</div></button>
         <button class="app" id="appWin"><div class="ico i-win">🏆</div><div class="lbl">Winners</div></button>
@@ -529,7 +532,7 @@ const GAMES = {
   race:   { icon: '🏁', name: 'Chick Race',     title: '🏁 Chick <span>Race</span>',       next: 'Next race ▶' },
   sleigh: { icon: '🛷', name: "Santa's Sleigh", title: "🎅 Santa's <span>Sleigh</span>",   next: 'Next flight ▶' },
   claw:   { icon: '🧸', name: 'Claw Machine',   title: '🧸 Claw <span>Machine</span>',     next: 'Play again ▶' },
-  nests:  { icon: '🪺', name: 'Musical Nests',  title: '🪺 Musical <span>Nests</span>',    next: 'Next song ▶' },
+  nests:  { icon: '🎶', name: 'Musical Nests (Last Chick Standing)', title: '🎶 Musical <span>Nests</span> <small>(Last Chick Standing)</small>', next: 'Play again ▶', solo: true },
   corn:   { icon: '🌽', name: 'Corn Catch',     title: '🌽 Corn <span>Catch</span>',       next: 'Next drop ▶' }
 };
 const BUILD = { egg: () => buildNest(), race: () => buildTrack(), sleigh: () => buildSleigh(), claw: () => buildClaw(), nests: () => buildNests(), corn: () => buildCorn() };
@@ -544,6 +547,8 @@ function show(view){
   if (view !== 'home') {
     $('gameTitle').innerHTML = GAMES[view].title;
     $('switchBtn').textContent = '🔀 Switch game';
+    const solo = !!GAMES[view].solo;
+    $('switchBtn').style.display = solo ? 'none' : ''; $('restartBtn').style.display = solo ? 'none' : '';
     Object.entries(STAGE).forEach(([k, id]) => $(id).style.display = k === view ? '' : 'none');
     BUILD[view]();
   }
@@ -555,30 +560,30 @@ $('appWin').onclick = () => openSummary(false);
 $('homeBtn').onclick = () => { if (!busy) show('home'); };
 $('switchBtn').onclick = () => {
   if (busy) return;
-  $('swGrid').innerHTML = Object.entries(GAMES).map(([k, g]) => `<button class="swt${k === mode ? ' cur' : ''}" data-k="${k}"><span class="e">${g.icon}</span>${g.name}</button>`).join('');
+  $('swGrid').innerHTML = Object.entries(GAMES).filter(([k, g]) => !g.solo).map(([k, g]) => `<button class="swt${k === mode ? ' cur' : ''}" data-k="${k}"><span class="e">${g.icon}</span>${g.name}</button>`).join('');
   $('swGrid').querySelectorAll('.swt').forEach(b => b.onclick = () => { $('swOv').classList.remove('on'); show(b.dataset.k); });
   $('swOv').classList.add('on');
 };
 $('swClose').onclick = () => $('swOv').classList.remove('on');
 $('swOv').onclick = e => { if (e.target === $('swOv')) $('swOv').classList.remove('on'); };
-document.querySelectorAll('.goBtn').forEach(b => { if (b.dataset.go !== 'race') b.onclick = () => playScene(b.dataset.go); });
+document.querySelectorAll('.goBtn').forEach(b => { if (b.dataset.go === 'nests') b.onclick = playNestsSolo; else if (b.dataset.go !== 'race') b.onclick = () => playScene(b.dataset.go); });
 
 const HINT = {
   sleigh: ['Press "Call Santa!" and see which chick gets a sleigh ride 🎅', 'Only one chick left on the roofs! 🏠'],
   claw:   ['Press Play. Which plush chick will the claw grab? 🕹️', 'One chick left in the machine! 🧸'],
-  nests:  ['Press Start music. One chick is out each round, the last one wins! 🎵', 'One chick left: an easy win! 🪺'],
+  nests:  ['Press Start music. One chick is out each round, the last chick standing wins! 🎵', 'Add at least 2 players in Players ⚙️'],
   corn:   ['Press Drop the corn! Whoever catches the ✨ golden corn wins 🌽', 'One chick left in the field! 🌽']
 };
 function render(){
   const total = st.included.length, done = st.winners.length, left = total - done;
   const s = left > 0 ? `Draw <b>${done + 1}</b> of ${total} · ${left} chick${left === 1 ? '' : 's'} left` : `All <b>${total}</b> winners drawn! 🎉`;
-  $('status').innerHTML = s; $('homeStatus').innerHTML = s.replace(/<\/?b>/g, '');
+  $('status').innerHTML = mode === 'nests' ? `🎶 <b>${total}</b> chicks playing` : s; $('homeStatus').innerHTML = s.replace(/<\/?b>/g, '');
   $('eggHint').textContent = left === 0 ? 'Every chick has hatched!' : left === 1 ? 'Last egg! Tap it to hatch 🐣' : 'Press Shuffle, then tap any egg 🐣';
   $('raceHint').textContent = left === 0 ? 'Every chick has finished!' : left === 1 ? 'Only one chick left: a victory lap! 🏃' : 'Press Start race. Who will cross the finish line first? 🏁';
-  Object.entries(HINT).forEach(([k, h]) => $(k + 'Hint').textContent = left === 0 ? 'All winners drawn! 🎉' : left === 1 ? h[1] : h[0]);
+  Object.entries(HINT).forEach(([k, h]) => { if (k === 'nests') $(k + 'Hint').textContent = total >= 2 ? h[0] : h[1]; else $(k + 'Hint').textContent = left === 0 ? 'All winners drawn! 🎉' : left === 1 ? h[1] : h[0]; });
   $('shuffleBtn').style.display = left > 1 ? '' : 'none';
-  document.querySelectorAll('.goBtn').forEach(b => b.style.display = left > 0 ? '' : 'none');
-  document.querySelectorAll('.summaryBtn').forEach(b => b.style.display = left === 0 && total > 0 ? '' : 'none');
+  document.querySelectorAll('.goBtn').forEach(b => b.style.display = (b.dataset.go === 'nests' ? total >= 2 : left > 0) ? '' : 'none');
+  document.querySelectorAll('.summaryBtn').forEach(b => b.style.display = left === 0 && total > 0 && !b.closest('#nestsStage') ? '' : 'none');
   const wl = $('wlist');
   wl.innerHTML = st.winners.length ? st.winners.map((n, i) =>
     `<div class="w"><span class="n">#${i + 1}</span><img src="${head(n)}" alt=""><span class="nm">${esc(n)}</span><span class="via">${viaIcon(n)}</span></div>`).join('')
@@ -645,7 +650,7 @@ async function pickEgg(name){
   $('rvEgg').className = 'rv-egg'; $('rvEgg').innerHTML = bigEggSVG(); $('rvEgg').style.display = '';
   $('rvChick').className = 'rv-chick'; $('rvChick').style.width = ''; $('rvChick').innerHTML = chickSVG(name, { shell: true });
   $('rvBtns').className = 'rv-btns';
-  $('nextBtn').textContent = last ? '🎉 See all winners' : GAMES.egg.next;
+  $('nextBtn').textContent = last ? '🎉 See all winners' : GAMES.egg.next; $('redrawBtn').textContent = '↺ Redraw';
   $('rvOv').classList.add('on');
   await sleep(250);
   $('rvEgg').classList.add('shake'); snd.rattle(1.3);
@@ -898,25 +903,24 @@ async function runSleigh(winner, left){
   const others = shuffled(left.filter(n => n !== winner));
   const fakes = others.slice(0, Math.min(3, others.length));
   const above = name => { const s = sleighSpots[name]; return [s.x, Math.max(sh / 2 + 4, s.headY - sh * 0.35)]; };
-  snd.bells(9.5); snd.hoho();
+  snd.bells(6.5); snd.hoho();
   $('sleighHint').textContent = 'Santa is looking for a chick… 🎅';
-  if (fakes[0]) { await fly(...above(fakes[0]), 1300); await hover(550); }
-  await fly(W * (0.3 + rand() * 0.4), H * 0.12, 750);
-  if (fakes[1]) { await fly(...above(fakes[1]), 1100); await hover(450); }
-  await fly(sx < W / 2 ? W * 0.88 : W * 0.12, H * 0.16, 850);
-  if (fakes[2]) { await fly(...above(fakes[2]), 900); await hover(300); }
+  const nf = fakes.length ? 1 + rnd(Math.min(2, fakes.length)) : 0;      // 1-2 fake-outs
+  if (nf >= 1) { await fly(...above(fakes[0]), 1050); await hover(360); }
+  await fly(W * (0.3 + rand() * 0.4), H * 0.12, 560);
+  if (nf >= 2) { await fly(...above(fakes[1]), 850); await hover(300); }
   const [wx, wy] = above(winner);
-  await fly(wx, wy, 1200); await hover(450);
+  await fly(wx, wy, 1000); await hover(420);
   // swoop + scoop
-  await fly(wx, wy + sh * 0.18, 350);
+  await fly(wx, wy + sh * 0.18, 260);
   const spot = sleighSpots[winner], t = spot.el;
   snd.hoho(); snd.pop();
   const tx0 = t._x, ty0 = t._y, seatX = sx + (flip ? 1 : -1) * sw * 0.22, seatY = sy - sh * 0.05;
-  await tween(520, p => { place(t, tx0 + (seatX - tx0) * p, ty0 + (seatY - ty0) * p); t.style.scale = 1 - p * 0.45; t.style.opacity = 1 - p * 0.2; });
+  await tween(450, p => { place(t, tx0 + (seatX - tx0) * p, ty0 + (seatY - ty0) * p); t.style.scale = 1 - p * 0.45; t.style.opacity = 1 - p * 0.2; });
   t.remove();
   const rider = sl.querySelector('.rider'); rider.innerHTML = chickSVG(winner, { race: true });
-  await fly(W / 2, H * 0.28, 1000);
-  await hover(500);
+  await fly(W / 2, H * 0.28, 760);
+  await hover(300);
 }
 
 // ======================= CLAW MACHINE =======================
@@ -1003,7 +1007,7 @@ function buildNests(){
   const { el: A, W, H } = area('nestsArea'); A.innerHTML = '';
   if (!W || !H) return;
   nestsGeo = { A, W, H, tokens: {}, nests: [] };
-  const names = shuffled(remaining()), k = names.length; if (!k) return;
+  const names = shuffled(st.included), k = names.length; if (!k) return;
   const L = nestsLayout(k);
   const bench = document.createElement('div'); bench.className = 'bench'; bench.textContent = 'Out this round:'; A.appendChild(bench);
   names.forEach((name, i) => {
@@ -1071,7 +1075,7 @@ async function runNests(winner, left){
     bubble(lt, '😢'); snd.sad();
     await sleep(k <= 4 ? 900 : 550);
     // loser walks to the bench
-    const bx = 70 + benchN * Math.max(28, lt._w * 0.75), by = G.H - 4, [lx, ly] = [lt._x, lt._y]; benchN++;
+    const bx = 160 + benchN * Math.max(28, lt._w * 0.75), by = G.H - 4, [lx, ly] = [lt._x, lt._y]; benchN++;
     lt.classList.add('running');
     await tween(600, p => place(lt, lx + (bx - lx) * p, ly + (by - ly) * p));
     lt.classList.remove('running'); lt.classList.add('out'); bubble(lt, ''); lt.style.zIndex = 5;
@@ -1164,6 +1168,33 @@ async function playScene(id){
   snd.musicStop();
   await revealWinner(winner, id);
 }
+// Musical Nests is a separate game: everyone plays, the winner is NOT added to the shared winners list.
+async function playNestsSolo(){
+  if (busy) return;
+  const all = st.included.slice(); if (all.length < 2) return;
+  busy = true; lockUI(true);
+  buildNests();
+  const winner = all[rnd(all.length)];
+  try { await runNests(winner, all); } catch (e) { console.error(e); }
+  snd.musicStop();
+  current = null; soloOpen = true;
+  $('rvTitle').className = 'rv-title'; $('rvTitle').textContent = '';
+  $('rvEgg').style.display = 'none';
+  $('rvChick').className = 'rv-chick'; $('rvChick').style.width = 'min(230px,33vh)'; $('rvChick').innerHTML = chickSVG(winner, {});
+  $('rvBtns').className = 'rv-btns';
+  $('redrawBtn').textContent = '🏠 Home'; $('nextBtn').textContent = '↺ Play again';
+  $('rvOv').classList.add('on');
+  await sleep(150);
+  lockUI(false);
+  $('rvChick').classList.add('on'); snd.peep();
+  $('rvTitle').textContent = '🏆 Last Chick Standing!'; $('rvTitle').classList.add('on');
+  confetti(200); snd.fanfare(true);
+  await sleep(900);
+  $('rvBtns').classList.add('on');
+  busy = false;
+}
+let soloOpen = false;
+
 async function revealWinner(winner, via){
   const n = st.winners.length + 1, last = remaining().length === 1;
   current = winner; st.winners.push(winner); st.via[winner] = via; save();
@@ -1171,7 +1202,7 @@ async function revealWinner(winner, via){
   $('rvEgg').style.display = 'none';
   $('rvChick').className = 'rv-chick'; $('rvChick').style.width = 'min(230px,33vh)'; $('rvChick').innerHTML = chickSVG(winner, {});
   $('rvBtns').className = 'rv-btns';
-  $('nextBtn').textContent = last ? '🎉 See all winners' : GAMES[via].next;
+  $('nextBtn').textContent = last ? '🎉 See all winners' : GAMES[via].next; $('redrawBtn').textContent = '↺ Redraw';
   $('rvOv').classList.add('on');
   await sleep(150);
   lockUI(false);
@@ -1190,6 +1221,7 @@ async function celebrate(name, n, last){
 }
 function closeReveal(){ $('rvOv').classList.remove('on'); current = null; }
 $('nextBtn').onclick = () => {
+  if (soloOpen) { soloOpen = false; closeReveal(); $('redrawBtn').textContent = '↺ Redraw'; buildNests(); render(); return; }
   closeReveal();
   if (mode === 'egg') {
     eggs = eggs.filter(e => { if (!remaining().includes(e.name)) { e.el.remove(); return false; } return true; });
@@ -1199,6 +1231,7 @@ $('nextBtn').onclick = () => {
   if (!remaining().length) openSummary(true);
 };
 $('redrawBtn').onclick = () => {
+  if (soloOpen) { soloOpen = false; closeReveal(); $('redrawBtn').textContent = '↺ Redraw'; show('home'); return; }
   if (!current) return;
   const back = current;
   st.winners = st.winners.filter(n => n !== back); delete st.via[back]; save();
@@ -1226,7 +1259,7 @@ $('noneBtn').onclick = () => { st.included = []; openSettings(); };
 $('setDone').onclick = () => {
   if (st.winners.length === 0 && st.included.length < 2) { popup({ icon: '⚠️', title: 'Not enough chicks', msg: 'Please include at least 2 players.', ok: 'OK' }); return; }
   save(); $('setOv').classList.remove('on');
-  if (st.winners.length === 0 && BUILD[mode]) BUILD[mode]();
+  if ((st.winners.length === 0 || mode === 'nests') && BUILD[mode]) BUILD[mode]();
   render();
 };
 
