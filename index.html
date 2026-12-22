@@ -651,6 +651,9 @@ function load(){
 }
 function save(){ if (VIEWER) return; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 function remaining(){ return st.included.filter(n => !st.winners.includes(n)); }
+// Winner numbers count DOWN: first draw = #<players>, last draw = #1
+function nextNo(){ return st.included.length - st.winners.length; }
+function winnerRows(){ const t = st.included.length; return st.winners.map((n, i) => ({ n, no: t - i })).sort((a, b) => a.no - b.no); }
 // Fair picks (winners) always use the browser's crypto random.
 function fairRnd(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 function newSeed(){ return fairRnd(4294967290) + 1; }
@@ -787,7 +790,7 @@ const HINT = {
 };
 function render(){
   const total = st.included.length, done = st.winners.length, left = total - done;
-  const s = left > 0 ? `Draw <b>${done + 1}</b> of ${total} · ${left} chick${left === 1 ? '' : 's'} left` : `All <b>${total}</b> winners drawn! 🎉`;
+  const s = left > 0 ? `Drawing <b>#${total - done}</b> · ${left} chick${left === 1 ? '' : 's'} left` : `All <b>${total}</b> winners drawn! 🎉`;
   $('status').innerHTML = mode === 'nests' ? `🎶 <b>${total}</b> chicks playing` : s; $('homeStatus').innerHTML = s.replace(/<\/?b>/g, ''); $('vStatus').innerHTML = $('status').innerHTML;
   $('eggHint').textContent = left === 0 ? 'Every chick has hatched!' : left === 1 ? 'Last egg! Tap it to hatch 🐣' : 'Press Shuffle, then tap any egg 🐣';
   $('raceHint').textContent = left === 0 ? 'Every chick has finished!' : left === 1 ? 'Only one chick left: a victory lap! 🏃' : 'Press Start race. Who will cross the finish line first? 🏁';
@@ -796,10 +799,10 @@ function render(){
   document.querySelectorAll('.goBtn').forEach(b => b.style.display = (b.dataset.go === 'nests' ? total >= 2 : left > 0) ? '' : 'none');
   document.querySelectorAll('.summaryBtn').forEach(b => b.style.display = left === 0 && total > 0 && !b.closest('#nestsStage') ? '' : 'none');
   const wl = $('wlist');
-  wl.innerHTML = st.winners.length ? st.winners.map((n, i) =>
-    `<div class="w"><span class="n">#${i + 1}</span><img src="${head(n)}" alt=""><span class="nm">${esc(n)}</span><span class="via">${viaIcon(n)}</span></div>`).join('')
+  wl.innerHTML = st.winners.length ? winnerRows().map(({ n, no }) =>
+    `<div class="w"><span class="n">#${no}</span><img src="${head(n)}" alt=""><span class="nm">${esc(n)}</span><span class="via">${viaIcon(n)}</span></div>`).join('')
     : '<div class="empty">No winners yet!</div>';
-  wl.scrollTop = wl.scrollHeight;
+  wl.scrollTop = 0;
   if (VIEWER) renderViewer(left, total, s);
 }
 function clock(){ const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
@@ -859,7 +862,7 @@ async function pickEgg(name){
   if (busy || !remaining().includes(name)) return;
   busy = true; current = name;
   pub({ type: 'pick', winner: name });
-  const n = st.winners.length + 1, last = remaining().length === 1;
+  const n = nextNo(), last = remaining().length === 1;
   st.winners.push(name); st.via[name] = 'egg'; save();
   $('rvTitle').className = 'rv-title'; $('rvTitle').textContent = '';
   $('rvEgg').className = 'rv-egg'; $('rvEgg').innerHTML = bigEggSVG(); $('rvEgg').style.display = '';
@@ -968,7 +971,7 @@ async function runRace(forced, seed){
   if (seed == null) { seed = newSeed(); pub({ type: 'race', winner, seed }); }
   seedRng(seed);
   buildTrack();
-  const n = st.winners.length + 1, last = left.length === 1;
+  const n = nextNo(), last = left.length === 1;
   const R = raceScript(left, winner);
   // countdown
   const cd = document.createElement('div'); cd.className = 'countdown'; $('track').appendChild(cd);
@@ -1421,7 +1424,7 @@ async function playNestsSolo(forced, seed, elim){
 let soloOpen = false;
 
 async function revealWinner(winner, via){
-  const n = st.winners.length + 1, last = remaining().length === 1;
+  const n = nextNo(), last = remaining().length === 1;
   current = winner; st.winners.push(winner); st.via[winner] = via; save();
   $('rvTitle').className = 'rv-title'; $('rvTitle').textContent = '';
   $('rvEgg').style.display = 'none';
@@ -1491,7 +1494,7 @@ $('setDone').onclick = () => {
 // ======================= SUMMARY + RESTART =======================
 function openSummary(party){
   $('sumTitle').textContent = remaining().length ? '🏆 Winners so far' : '🎉 All Winners 🎉';
-  $('sumGrid').innerHTML = st.winners.length ? st.winners.map((n, i) => `<div class="sum-item"><span class="rk">#${i + 1}</span><span class="vi">${viaIcon(n)}</span>${chickSVG(n)}</div>`).join('')
+  $('sumGrid').innerHTML = st.winners.length ? winnerRows().map(({ n, no }) => `<div class="sum-item"><span class="rk">#${no}</span><span class="vi">${viaIcon(n)}</span>${chickSVG(n)}</div>`).join('')
     : '<p class="note" style="grid-column:1/-1">No winners yet. Open any game to start!</p>';
   $('sumOv').classList.add('on');
   if (party) { confetti(160); snd.fanfare(true); pub({ type: 'summary' }); }
@@ -1749,8 +1752,8 @@ function setWaitMsg(m){ waitOverride = m || ''; render(); }
 function renderViewer(left, total, s){
   $('waitStatus').innerHTML = total ? s : '';
   $('waitMsg').textContent = waitOverride || (total && left === 0 ? 'Thanks for watching! 🎄' : 'Waiting for the next draw…');
-  $('wlist2').innerHTML = st.winners.length ? st.winners.map((n, i) =>
-    `<div class="w"><span class="n">#${i + 1}</span><img src="${head(n)}" alt=""><span class="nm">${esc(n)}</span><span class="via">${viaIcon(n)}</span></div>`).join('')
+  $('wlist2').innerHTML = st.winners.length ? winnerRows().map(({ n, no }) =>
+    `<div class="w"><span class="n">#${no}</span><img src="${head(n)}" alt=""><span class="nm">${esc(n)}</span><span class="via">${viaIcon(n)}</span></div>`).join('')
     : '<div class="empty">No winners yet!</div>';
   const rest = remaining();
   $('leftTitle').textContent = `🐣 Still in the draw (${rest.length})`;
